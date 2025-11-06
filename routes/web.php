@@ -34,7 +34,7 @@ use App\Http\Controllers\Mahasiswa\PesertaController;
 Auth::routes();
 
 Route::middleware(['auth', 'isAdmin'])->group(function () {
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 });
 // Route::middleware(['auth'])->group(function () {
  //   Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
