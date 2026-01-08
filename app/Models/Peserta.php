@@ -10,21 +10,15 @@ class Peserta extends Model
     use HasFactory;
 
     protected $table = 'peserta';
-    protected $fillable = [
-        'id',
-        'nama',
-        'email',
-        'no_hp',
-        'alamat',
-        'jurusan',
-        'instansi',
-        'status',
-        'surat_balasan',
-        'surat_selesai'
-    ];
+    protected $guarded = [];
     // Relasi ke user
     public function user()
     {
         return $this->belongsTo(User::class, 'id');
     }
+
+    public function laporan()
+    {
+        return $this->hasMany(Laporan::class, 'peserta_id');
+    }   
 }

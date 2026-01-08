@@ -13,12 +13,11 @@ return new class extends Migration
     {
          Schema::create('laporans', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('user_id'); // relasi ke peserta
-            $table->string('file'); // path file laporan
-            $table->string('jenis')->nullable(); // laporan mingguan/akhir
+            $table->unsignedBigInteger('peserta_id'); // ID peserta
+            $table->string('jenis_laporan');             // Laporan Mingguan/Akhir
+            $table->integer('minggu_ke')->nullable();   // Untuk laporan mingguan
+            $table->string('laporan');                // Lokasi file
             $table->timestamps();
-
-            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
          });
     }
 

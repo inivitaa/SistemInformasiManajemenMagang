@@ -12,12 +12,5 @@ class Pendaftaran extends Model
     // Supaya tidak jadi 'pendaftarans'
     protected $table = 'pendaftaran';
 
-    protected $fillable = [
-        'nama',
-        'no hp',
-        'nim',
-        'email',
-        'jurusan',
-        'surat_pengantar'
-    ];
+    protected $guarded = [];
 }

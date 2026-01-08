@@ -8,9 +8,9 @@
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
 
-    <a href="{{ route('mahasiswa.peserta.create') }}" class="btn btn-primary mb-3">Tambah Peserta</a>
+    <a href="{{ route('mahasiswa.pendaftaran') }}" class="btn btn-primary mb-3">Tambah Peserta</a>
 
-    <table class="table table-bordered">
+    <table class="table table-bordered" id="myTable">
         <thead>
             <tr>
                 <th>Nama</th>
@@ -18,7 +18,8 @@
                 <th>No HP</th>
                 <th>Alamat</th>
                 <th>Instansi</th>
-                <th>Jurusan</th>
+                <th>Prodi</th>
+                <th>Bidang Magang</th>
                 <th>Status</th>
                 <th>Aksi</th>
 
@@ -32,7 +33,8 @@
                     <td>{{ $peserta->no_hp }}</td>
                     <td>{{ $peserta->alamat }}</td>
                     <td>{{ $peserta->instansi }}</td>
-                    <td>{{ $peserta->jurusan }}</td>
+                    <td>{{ $peserta->prodi }}</td>
+                    <td>{{ $peserta->bidang_magang }}</td>
                     <td>
                         @php
                             $status = strtolower($peserta->status ?? '');

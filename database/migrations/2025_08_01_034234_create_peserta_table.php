@@ -12,11 +12,22 @@ return new class extends Migration
    public function up()
 {
     Schema::create('peserta', function (Blueprint $table) {
-        $table->id();
-        $table->string('nama');
-        $table->string('jurusan')->nullable();
+        $table->bigInteger('id')->autoIncrement();
+        $table->string('nama_lengkap')->nullable();
+        $table->string('nim')->nullable();
+        $table->string('prodi')->nullable();
+        $table->string('semester')->nullable();
         $table->string('instansi')->nullable();
-        $table->enum('status', ['aktif', 'selesai'])->default('aktif');
+        $table->string('no_hp')->nullable();
+        $table->text('alamat')->nullable();
+        $table->string('email')->nullable();
+        $table->string('surat_pengantar')->nullable(); // nama file upload
+        $table->string('bidang_magang')->nullable();
+        $table->date('mulai_magang')->nullable();
+        $table->date('selesai_magang')->nullable();
+        $table->string('surat_balasan')->nullable();
+        $table->string('surat_selesai')->nullable();
+        $table->enum('status', ['diterima', 'ditolak', 'pending', 'selesai'])->default('pending');
         $table->timestamps();
     });
 }

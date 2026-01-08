@@ -29,13 +29,10 @@ class LoginController extends Controller
      */
   protected function redirectTo()
     {
-        if (auth()->user()->role === 'admin') {
-            return '/';
-        } elseif (auth()->user()->role === 'mahasiswa' || auth()->user()->role === 'peserta') {
+        if (auth()->user()->role === 'mahasiswa' || auth()->user()->role === 'peserta') {
             return '/mahasiswa/dashboard';
         }
-
-        return '/home'; // fallback kalau role tidak dikenali
+        return '/admin/dashboard';
     }
 
     /**

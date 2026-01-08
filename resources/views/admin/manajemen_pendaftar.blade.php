@@ -74,7 +74,7 @@
 
             @if($pendaftar->surat_selesai)
                 <small>File saat ini:
-                    <a href="{{ asset('storage/surat_selesai/'.$pendaftar->surat_selesai) }}" target="_blank">
+                    <a href="{{ asset('storage/app/public/'.$pendaftar->surat_selesai) }}" target="_blank">
                         {{ $pendaftar->surat_selesai }}
                     </a>
                 </small>

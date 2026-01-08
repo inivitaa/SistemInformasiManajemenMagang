@@ -9,7 +9,7 @@
         @csrf
         <div class="form-group mb-3">
             <label>Nama Lengkap</label>
-            <input type="text" name="nama" class="form-control" >
+            <input type="text" name="nama_lengkap" class="form-control" >
         </div>
 
         <div class="form-group mb-3">
@@ -18,8 +18,8 @@
         </div>
 
         <div class="form-group mb-3">
-            <label>Jurusan</label>
-            <input type="text" name="jurusan" class="form-control" >
+            <label>Prodi</label>
+            <input type="text" name="prodi" class="form-control" >
         </div>
           <div class="form-group mb-3">
             <label>Semester</label>

@@ -19,11 +19,11 @@
                     <tbody>
                         @foreach ($berkas as $item)
                             <tr>
-                                <td>{{ $item->mahasiswa->name ?? '-' }}</td>
-                                <td>{{ ucfirst($item->jenis_berkas) }}</td>
-                                <td>{{ $item->tanggal_upload }}</td>
+                                <td>{{ $item->peserta->nama_lengkap ?? '-' }}</td>
+                                <td>{{ ucfirst($item->jenis_laporan) }}</td>
+                               <td>{{ $item->created_at->format('d/m/Y') }}</td>
                                 <td>
-                                    <a href="{{ asset('storage/' . $item->file_path) }}" target="_blank" class="btn btn-primary btn-sm">
+                                    <a href="{{ asset('storage/' . $item->laporan) }}" target="_blank" class="btn btn-primary btn-sm">
                                         <i class="fas fa-download"></i> Unduh
                                     </a>
                                 </td>

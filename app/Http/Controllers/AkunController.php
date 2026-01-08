@@ -22,6 +22,9 @@ class AkunController extends Controller
 
     public function store(Request $request)
     {
+        // if (!$request->name || !$request->instansi || !$request->email || !$request->password) {
+        //     return redirect()->back()->with('error', 'Semua field wajib diisi.');
+        // }
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'instansi' => ['required', 'string', 'max:255'],

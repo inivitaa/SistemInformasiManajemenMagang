@@ -5,6 +5,10 @@
     <h1 class="h3 mb-4 text-gray-800">Tambah Akun</h1>
 
     <form action="{{ route('akun.store') }}" method="POST">
+        @if ($errors->any())
+            <p class="text-danger">{{ $errors->first() }}.</p>
+        @endif
+
         @csrf
         <div class="mb-3">
             <label>Nama</label>

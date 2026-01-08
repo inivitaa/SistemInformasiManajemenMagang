@@ -6,15 +6,9 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AkunController;
 use App\Http\Controllers\Admin\PendaftaranMagangController;
 use App\Http\Controllers\Admin\DokumenController;
-use App\Http\Controllers\Admin\UploadBerkasController;
-use App\Http\Controllers\Admin\MonitoringPenilaianController;
+use App\Http\Controllers\Admin\ListLaporanPeserta;
 use App\Http\Controllers\Admin\ManajemenPendaftarContoller;
 use App\Http\Controllers\Mahasiswa\PesertaController;
-
-
-
-
-
 
 /*
 |--------------------------------------------------------------------------
@@ -27,9 +21,17 @@ use App\Http\Controllers\Mahasiswa\PesertaController;
 |
 */
 
-// Route::get('/', function () {
-//     return view('mahasiswa/beranda');
-// });
+Route::get('/', function () {
+    if (Auth::check()) {
+        $role = Auth::user()->role;
+        if ($role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        } elseif ($role === 'mahasiswa' || $role === 'peserta') {
+            return redirect()->route('mahasiswa.dashboard');
+        }
+    }
+    return redirect()->route('login');
+});
 
 Auth::routes();
 
@@ -57,11 +59,8 @@ Route::middleware(['auth', 'isAdmin'])->prefix('admin')->name('admin.')->group(f
     Route::post('/pendaftaran/{id}/aksi', [PendaftaranMagangController::class, 'proses'])->name('pendaftaran.aksi');
     Route::get('/dokumen', [DokumenController::class, 'index'])->name('dokumen.index');
     Route::post('/dokumen/{id}/upload', [DokumenController::class, 'upload'])->name('dokumen.upload');
-    Route::get('/upload-berkas', [UploadBerkasController::class, 'index'])->name('admin.upload-berkas.index');
-    Route::post('/upload-berkas', [UploadBerkasController::class, 'store'])->name('admin.upload-berkas.store');
-    Route::get('/monitoring-penilaian', [MonitoringPenilaianController::class, 'index'])->name('monitoring-penilaian.index');
-    Route::post('/monitoring-penilaian', [MonitoringPenilaianController::class, 'store'])->name('admin.monitoring-penilaian.store');
-    Route::post('/monitoring-penilaian', [MonitoringPenilaianController::class, 'store'])->name('admin.monitoring-penilaian.store');
+    Route::get('/upload-berkas', [ListLaporanPeserta::class, 'index'])->name('admin.upload-berkas.index');
+    Route::post('/upload-berkas', [ListLaporanPeserta::class, 'store'])->name('admin.upload-berkas.store');
 });
 
 Route::get('/kirim-wa/{id}', [AkunController::class, 'kirimWa'])->name('kirim.wa');
@@ -91,7 +90,7 @@ Route::middleware(['auth', 'isPesertaaktif'])->group(function () {
     Route::get('mahasiswa/peserta/create', [PesertaController::class, 'createPeserta'])->name('mahasiswa.peserta.create');
     Route::post('mahasiswa/peserta', [PesertaController::class, 'storePeserta'])->name('mahasiswa.peserta.store');
     Route::get('mahasiswa/peserta/{id}/edit', [PesertaController::class, 'edit'])->name('mahasiswa.peserta.edit');
-    Route::get('mahasiswa/peserta/{id}/update', [PesertaController::class, 'update'])->name('mahasiswa.peserta.update');
+    Route::put('mahasiswa/peserta/{id}/update', [PesertaController::class, 'update'])->name('mahasiswa.peserta.update');
     Route::delete('mahasiswa/peserta/{id}', [PesertaController::class, 'destroy'])->name('mahasiswa.peserta.destroy');
     // Route::get('/nilai', [PesertaController::class, 'lihatNilai'])->name('mahasiswa.nilai');
 });

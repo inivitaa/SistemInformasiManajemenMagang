@@ -10,7 +10,7 @@
     <hr class="sidebar-divider my-2">
 
         <li class="nav-item">
-            <a class="nav-link" href="{{ url('/') }}">
+            <a class="nav-link" href="{{ url('/admin/dashboard') }}">
                 <i class="fas fa-fw fa-home"></i>
                 <span>Dashboard</span>
             </a>
@@ -30,31 +30,10 @@
             </a>
         </li>
 
-        <!-- <li class="nav-item"> -->
-            <!-- <a class="nav-link" href="{{ url('/jadwal') }}"> -->
-            <!-- <i class="fas fa-fw fa-calendar-alt"></i> -->
-                <!-- <span>Jadwal Kegiatan</span> -->
-            <!-- </a> -->
-        </li>
-
         <li class="nav-item">
             <a class="nav-link" href="{{ url('/admin/upload-berkas') }}">
                 <i class="fas fa-fw fa-file-upload"></i>
                 <span>Laporan Peserta</span>
-            </a>
-        </li>
-
-        <!--<li class="nav-item">
-            <a class="nav-link" href="{{ url('/admin/monitoring-penilaian') }}">
-                <i class="fas fa-fw fa-chart-line"></i>
-                <span>Monitoring & Penilaian</span>
-            </a>
-        </li>-->
-
-        <li class="nav-item">
-            <a class="nav-link" href="{{ url('/admin/dokumen') }}">
-                <i class="fas fa-fw fa-print"></i>
-                <span>Cetak Dokumen</span>
             </a>
         </li>
 

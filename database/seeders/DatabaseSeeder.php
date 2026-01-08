@@ -32,5 +32,7 @@ class DatabaseSeeder extends Seeder
             'role' => 'peserta', // pastikan kolom role ada di tabel users
             'status_akun' => 'diterima', // pastikan kolom role ada di tabel users
         ]);
+
+        \App\Models\Peserta::factory()->count(20)->create();
     }
 }

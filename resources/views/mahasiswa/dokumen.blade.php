@@ -20,24 +20,26 @@
                         </tr>
                     </thead>
                     <tbody>
+                        @foreach ($peserta as $item)
                         <tr>
-                            <td>{{ $peserta?->nama_lengkap }}</td>
-                            <td>{{ $peserta?->instansi }}</td>
+                            <td>{{ $item->nama_lengkap }}</td>
+                            <td>{{ $item->instansi }}</td>
                             <td>
-                                @if ($peserta?->surat_balasan)
-                                    <a href="{{ asset('storage/surat_balasan/' . $peserta->surat_balasan) }}" target="_blank">Lihat</a>
+                                @if ($item->surat_balasan)
+                                    <a href="{{ asset('storage/surat_balasan/' . $item->surat_balasan) }}" target="_blank">Lihat</a>
                                 @else
                                     <span class="text-muted">Belum tersedia</span>
                                 @endif
                             </td>
                             <td>
-                                @if ($peserta?->surat_selesai)
-                                    <a href="{{ asset('storage/dokumen/' . $peserta?->surat_selesai) }}" target="_blank">Lihat</a>
+                                @if ($item->surat_selesai)
+                                    <a href="{{ asset('storage/surat_selesai/' . $item->surat_selesai) }}" target="_blank">Lihat</a>
                                 @else
                                     <span class="text-muted">Belum tersedia</span>
                                 @endif
                             </td>
                         </tr>
+                        @endforeach
                     </tbody>
                 </table>
             </div>

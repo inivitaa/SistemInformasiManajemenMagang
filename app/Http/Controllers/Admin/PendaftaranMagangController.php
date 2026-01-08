@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\PendaftaranMagang;
 use App\Models\Peserta;
 
 class PendaftaranMagangController extends Controller
@@ -12,37 +11,34 @@ class PendaftaranMagangController extends Controller
     // Menampilkan semua data pendaftar magang
     public function index()
     {
-        $pendaftar = PendaftaranMagang::latest()->get();
+        $pendaftar = Peserta::latest()->get();
         return view('admin.pendaftaran', compact('pendaftar'));
     }
 
      public function edit(Request $request, $id)
      {
-        $pendaftar = PendaftaranMagang::findOrFail($id);
+        $pendaftar = Peserta::findOrFail($id);
         return view('admin.manajemen_pendaftar', compact('pendaftar'));
      }
 
-    public function update(Request $request, $id)
+   public function update(Request $request, $id)
     {
-        // Validasi input, surat_balasan dan surat_selesai optional
         $request->validate([
-            'surat_balasan' => 'nullable|file|mimes:pdf,jpg,png|max:2048', // max 2MB
-            'surat_selesai' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
+            'surat_balasan' => 'nullable|file|mimes:pdf,jpg,png|max:2048',
+            'surat_selesai' => 'nullable|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:2048',
         ]);
 
-        $peserta = PendaftaranMagang::findOrFail($id);
+        $peserta = Peserta::findOrFail($id);
 
         $dataUpdate = [
-            'status' => 'diterima', // update status
+            'status' => 'diterima',
         ];
 
-        // Jika ada file baru surat_balasan
         if ($request->hasFile('surat_balasan')) {
             $file = $request->file('surat_balasan');
             $filename = time().'_'.$file->getClientOriginalName();
             $file->storeAs('public/surat_balasan', $filename);
 
-            // Hapus file lama
             if ($peserta->surat_balasan && \Storage::exists('public/surat_balasan/'.$peserta->surat_balasan)) {
                 \Storage::delete('public/surat_balasan/'.$peserta->surat_balasan);
             }
@@ -50,28 +46,24 @@ class PendaftaranMagangController extends Controller
             $dataUpdate['surat_balasan'] = $filename;
         }
 
-        // Jika ada file baru surat_selesai
         if ($request->hasFile('surat_selesai')) {
             $file = $request->file('surat_selesai');
             $filename = time().'_'.$file->getClientOriginalName();
             $file->storeAs('public/surat_selesai', $filename);
 
-            // Hapus file lama
             if ($peserta->surat_selesai && \Storage::exists('public/surat_selesai/'.$peserta->surat_selesai)) {
                 \Storage::delete('public/surat_selesai/'.$peserta->surat_selesai);
             }
 
             $dataUpdate['surat_selesai'] = $filename;
-            $dataUpdate = [
-                'status' => 'selesai', // update status
-            ];
+            $dataUpdate['status'] = 'selesai';
         }
 
-        // Update semua data ke database
         $peserta->update($dataUpdate);
-        return redirect()->back()
-                        ->with('success', 'Data peserta berhasil diperbarui.');
+
+        return redirect()->back()->with('success', 'Data peserta berhasil diperbarui.');
     }
+
 
     // Memproses aksi terima/tolak pendaftaran
     public function proses(Request $request, $id)
@@ -81,7 +73,7 @@ class PendaftaranMagangController extends Controller
         ]);
 
 
-        $pendaftar = PendaftaranMagang::findOrFail($id);
+        $pendaftar = Peserta::findOrFail($id);
         $pendaftar->status = $request->status;
         $pendaftar->save();
 
@@ -102,7 +94,7 @@ class PendaftaranMagangController extends Controller
             ]);
             return redirect()->back()->with('success', 'Status pendaftaran berhasil diperbarui.');
         } else {
-            $pendaftar = PendaftaranMagang::latest()->get();
+            $pendaftar = Peserta::latest()->get();
             return view('admin.pendaftaran', compact('pendaftar'))->with('danger', 'Status pendaftaran ditolak.');
         }
     }

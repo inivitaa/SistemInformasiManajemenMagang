@@ -12,8 +12,20 @@
         @csrf
 
         <div class="form-group mb-3">
-            <label for="jenis">Jenis Laporan</label>
-            <select name="jenis" class="form-control" required>
+            <label for="peserta">Peserta</label>
+            <select name="peserta_id" class="form-control" required>
+               @if ($pesertas->count() > 0)
+                    @foreach($pesertas as $peserta)
+                        <option value="{{ $peserta->id }}">{{ $peserta->nama_lengkap }}</option>
+                    @endforeach
+                @else
+                    <option value="">Data tidak tersedia</option>
+               @endif
+            </select>
+        </div>
+        <div class="form-group mb-3">
+            <label for="jenis_laporan">Jenis Laporan</label>
+            <select name="jenis_laporan" class="form-control" required>
                 <option value="mingguan">Laporan Mingguan</option>
                 <option value="akhir">Laporan Akhir</option>
             </select>

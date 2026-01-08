@@ -3,18 +3,18 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\PendaftaranMagang;
+use App\Models\Peserta;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
     public function index()
     {
-        $totalPeserta = PendaftaranMagang::count();
-        $totalAktif = PendaftaranMagang::where('status', 'diterima')->count();
-        $totalSelesai = PendaftaranMagang::where('status', 'selesai')->count();
+        $totalPeserta = Peserta::count();
+        $totalAktif = Peserta::where('status', 'diterima')->count();
+        $totalSelesai = Peserta::where('status', 'selesai')->count();
 
-        $statistik = PendaftaranMagang::select('instansi', DB::raw('count(*) as total'))
+        $statistik = Peserta::select('instansi', DB::raw('count(*) as total'))
             ->groupBy('instansi')
             ->pluck('total', 'instansi')
             ->toArray(); // <- ini penting

@@ -9,15 +9,11 @@ class Laporan extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'id',
-        'file',
-        'jenis',
-    ];
+    protected $guarded = [];
 
-    // relasi ke user
-    public function user()
+    // relasi ke peserta
+    public function peserta()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(Peserta::class);
     }
 }

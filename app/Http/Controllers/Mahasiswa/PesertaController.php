@@ -8,8 +8,6 @@ use Illuminate\Http\Request;
 use App\Models\Laporan;
 use App\Models\MonitoringPenilaian;
 use App\Models\Peserta;
-use App\Models\PendaftaranMagang;
-use App\Models\BerkasMagang;
 use Illuminate\Support\Str;
 
 
@@ -49,15 +47,20 @@ public function formPendaftaran()
 
 public function storePendaftaran(Request $request)
 {
-    // $request->validate([
-    //     'nama' => 'required|string|max:100',
-    //     'nim' => 'required|string|max:20',
-    //     'jurusan' => 'required|string|max:100',
-    //     'nama_sekolah' => 'required|string|max:150',
-    //     'mulai_magang' => 'required|date',
-    //     'selesai_magang' => 'required|date|after:mulai_magang',
-    //     'surat' => 'required|file|mimes:pdf,jpg,png|max:2048', // validasi file
-    // ]);
+    $request->validate([
+        'nama_lengkap' => 'required|string|max:100',
+        'nim' => 'required|string|max:20',
+        'prodi' => 'required|string|max:100',
+        'nama_sekolah' => 'required|string|max:150',
+        'mulai_magang' => 'required|date',
+        'selesai_magang' => 'required|date|after:mulai_magang',
+        'surat' => 'required|file|mimes:pdf,jpg,png|max:2048', // validasi file
+        'no_hp' => 'required',
+        'email' => 'required|email',
+        'alamat' => 'required|string',
+        'bidang_magang' => 'required|string|max:100',
+        'semester' => 'required|string|max:10',
+    ]);
 
     // === Upload file surat pengantar ===
     $pathSurat = null;
@@ -67,12 +70,12 @@ public function storePendaftaran(Request $request)
     }
 
 
-    // === Simpan ke database pendaftaran_magang ===
-    \DB::table('pendaftaran_magang')->insert([
-        'nama_lengkap' => $request->nama,
+    // === Simpan ke database peserta ===
+    \DB::table('peserta')->insert([
+        'nama_lengkap' => $request->nama_lengkap,
         'nim' => $request->nim,
         'semester' => $request->semester,
-        'prodi' => $request->jurusan,
+        'prodi' => $request->prodi,
         'instansi' => $request->nama_sekolah,
         'no_hp' => $request->no_hp,
         'email' => $request->email,
@@ -86,79 +89,58 @@ public function storePendaftaran(Request $request)
         'updated_at' => now(),
     ]);
 
-    // === Sinkronisasi ke tabel peserta ===
-    // $cekPeserta = \App\Models\Peserta::where('id', auth()->id())->first();
-
-    // if (!$cekPeserta) {
-    //     \App\Models\Peserta::create([
-    //         'id' => auth()->id(),
-    //         'nama' => $request->nama,
-    //         'email' => $request->email,
-    //         'no_hp' => $request->no_hp,
-    //         'alamat' => $request->alamat,
-    //         'jurusan' => $request->jurusan,
-    //         'instansi' => $request->nama_sekolah,
-    //         'status' => 'Menunggu',
-    //         'surat_balasan' => null,
-    //         'surat_selesai' => null,
-    //     ]);
-    // }
-
-    return redirect()->route('mahasiswa.dashboard')->with('success', 'Pendaftaran berhasil dikirim, tunggu verifikasi.');
+    return redirect()->route('mahasiswa.peserta.index')->with('success', 'Pendaftaran berhasil dikirim, tunggu verifikasi.');
 }
 
 public function uploadLaporan()
 {
-    return view('mahasiswa.uploadlaporan');
+    $pesertas = Peserta::where('status', 'diterima')->get();
+    return view('mahasiswa.uploadlaporan', compact('pesertas'));
 }
 
 public function storeLaporan(Request $request)
 {
-    $request->validate([
-        'laporan' => 'required|mimes:pdf,doc,docx|max:2048',
-        'jenis' => 'required',
-        'minggu_ke' => 'nullable|integer|min:1'
-    ]);
+    try {
+        $validatedData = $request->validate([
+            'peserta_id'      => 'required|exists:peserta,id',
+            'laporan'         => 'required|mimes:pdf,doc,docx,jpg|max:2048',
+            'jenis_laporan'   => 'required',
+            'minggu_ke'       => 'nullable|integer|min:1'
+        ]);
 
-    // Simpan file ke storage/app/public/laporan
-    $path = $request->file('laporan')->store('laporan', 'public');
+        $pathLaporan = null;
+        if ($request->hasFile('laporan')) {
+            $pathLaporan = $request->file('laporan')->store('laporan', 'public');
+        }
 
-    // Simpan ke tabel laporan
-    $laporan = Laporan::create([
-        'id' => auth()->id(),
-        'file' => $path,
-        'jenis' => $request->jenis,
-    ]);
+        // simpan database
+        Laporan::create([
+            'peserta_id'     => $request->peserta_id,
+            'jenis_laporan'  => $request->jenis_laporan,
+            'minggu_ke'      => $request->minggu_ke,
+            'laporan'        => $pathLaporan,
+        ]);
 
-    // Simpan juga ke tabel berkas_magang
-    BerkasMagang::create([
-        'mahasiswa_id'   => auth()->id(), // pakai id dari auth
-        'jenis_berkas'   => $request->jenis,
-        'minggu_ke'      => $request->minggu_ke,
-        'file_path'      => $path,
-        'tanggal_upload' => now(),
-    ]);
-
-    return redirect()->route('mahasiswa.uploadlaporan')
-        ->with('success', 'Laporan berhasil diupload!');
-}
-
-public function lihatNilai()
-{
-    // Ambil data peserta berdasarkan user login
-    $peserta = Peserta::where('id', auth()->id())->first();
-
-    if (!$peserta) {
-        return redirect()->back()->with('error', 'Data peserta tidak ditemukan.');
+        return redirect()->route('mahasiswa.uploadlaporan')
+            ->with('success', 'Laporan berhasil diupload!');
+    } 
+    catch (\Illuminate\Validation\ValidationException $e) {
+        return back()
+            ->withErrors($e->errors())
+            ->with('error', 'Upload gagal! Periksa kembali inputan Anda.')
+            ->withInput();
+    } 
+    catch (\Exception $e) {
+        return back()
+            ->with('error', 'Terjadi kesalahan saat upload file, coba lagi.')
+            ->withInput();
     }
-    $nilai = \App\Models\MonitoringPenilaian::where('peserta_id', $peserta->id)->get();
-
-    return view('mahasiswa.nilai', compact('nilai', 'peserta'));
 }
 
 public function dokumen()
 {
-    $peserta = PendaftaranMagang::where('id', auth()->id())->first();
+    $peserta = Peserta::whereNotNull('surat_balasan')->orWhereNotNull('surat_selesai')
+                  ->get();
     return view('mahasiswa.dokumen', compact('peserta'));
 }
 
@@ -182,7 +164,7 @@ public function cetakSelesai()
         'jurusan' => auth()->user()->jurusan ?? 'Teknik Informatika',
     ]);
 
-   $peserta = PendaftaranMagang::where('id', auth()->id())->first();
+   $peserta = Peserta::where('id', auth()->id())->first();
     return $pdf->download($peserta->surat_selesai);
 }
 
@@ -190,7 +172,7 @@ public function cetakSelesai()
 public function pesertaTerdaftar()
     {
         // Ambil peserta milik mahasiswa yang sedang login
-        $pesertas = PendaftaranMagang::where('id', Auth::id())->get();
+        $pesertas = Peserta::latest()->get();
         return view('mahasiswa.pesertaterdaftar', compact('pesertas'));
     }
 
@@ -203,59 +185,60 @@ public function pesertaTerdaftar()
     // Simpan peserta baru
     public function storePeserta(Request $request)
     {
-        // $request->validate([
-        //     'nama' => 'required|string|max:100',
-        //     'email' => 'required|email',
-        //     'no_hp' => 'required',
-        //     'alamat' => 'required',
-        //     'instansi' => 'required',   // ✅ Tambah validasi instansi
-        //     'jurusan' => 'required',
-        // ]);
+        $request->validate([
+            'nama' => 'required|string|max:100',
+            'email' => 'required|email',
+            'no_hp' => 'required',
+            'alamat' => 'required',
+            'instansi' => 'required',   // ✅ Tambah validasi instansi
+            'jurusan' => 'required',
+        ]);
 
-        // Peserta::create([
-        //     'id' => Auth::id(),
-        //     'nama' => $request->nama,
-        //     'email' => $request->email,
-        //     'no_hp' => $request->no_hp,
-        //     'alamat' => $request->alamat,
-        //     'instansi' => $request->instansi,  // ✅ Simpan instansi
-        //     'jurusan' => $request->jurusan,
-        //     'status' => 'Menunggu'
-        // ]);
+        Peserta::create([
+            'id' => Auth::id(),
+            'nama' => $request->nama,
+            'email' => $request->email,
+            'no_hp' => $request->no_hp,
+            'alamat' => $request->alamat,
+            'instansi' => $request->instansi,  // ✅ Simpan instansi
+            'jurusan' => $request->jurusan,
+            'status' => 'Menunggu'
+        ]);
 
-        // return redirect()->route('mahasiswa.peserta.index')->with('success', 'Peserta berhasil ditambahkan!');
+        return redirect()->route('mahasiswa.peserta.index')->with('success', 'Peserta berhasil ditambahkan!');
 
     }
 
      public function edit($id)
     {
-        $peserta = PendaftaranMagang::findOrFail($id);
+        $peserta = Peserta::findOrFail($id);
         return view('mahasiswa.pesertaedit', compact('peserta'));
     }
 
     public function update(Request $request, $id)
     {
         $request->validate([
-            'nama' => 'required|string|max:100',
+            'nama_lengkap' => 'required|string|max:100',
             'email' => 'required|email',
             'no_hp' => 'required',
             'alamat' => 'required',
             'instansi' => 'required',
-            'jurusan' => 'required',
+            'prodi' => 'required',
+            'bidang_magang' => 'required',
         ]);
 
         $peserta = Peserta::findOrFail($id);
         $peserta->update([
-            'nama' => $request->nama,
+            'nama_lengkap' => $request->nama_lengkap,
             'email' => $request->email,
             'no_hp' => $request->no_hp,
             'alamat' => $request->alamat,
             'instansi' => $request->instansi,
-            'jurusan' => $request->jurusan,
+            'prodi' => $request->prodi,
+            'bidang_magang' => $request->bidang_magang,
         ]);
 
-        return redirect()->route('mahasiswa.peserta.index')
-                        ->with('success', 'Data peserta berhasil diperbarui.');
+        return redirect()->route('mahasiswa.peserta.index')->with('success', 'Data peserta berhasil diperbarui.');
     }
 
     public function destroy($id)
